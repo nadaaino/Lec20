@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecology Quiz: Populations and Interactions</title>
+    <style>
+        :root {
+            --primary-color: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-color: #F3F4F6;
+            --card-bg: #FFFFFF;
+            --text-main: #1F2937;
+            --text-muted: #6B7280;
+            --border-color: #E5E7EB;
+            --success: #10B981;
+            --danger: #EF4444;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            max-width: 700px;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        h1, h2, h3 {
+            margin-top: 0;
+            color: var(--text-main);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn:disabled {
+            background-color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .timer {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--danger);
+            text-align: right;
+            margin-bottom: 20px;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            padding: 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: #FAFAFA;
+            font-size: 1rem;
+        }
+
+        .option:hover {
+            border-color: var(--primary-color);
+            background-color: #EEF2FF;
+        }
+
+        .option.selected {
+            border-color: var(--primary-color);
+            background-color: #EEF2FF;
+            font-weight: 600;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 20px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .results-list {
+            margin-top: 30px;
+        }
+
+        .result-item {
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .status {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .status.correct { color: var(--success); }
+        .status.incorrect { color: var(--danger); }
+        
+        .explanation {
+            margin-top: 8px;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            background: #F9FAFB;
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .student-ans { margin-top: 8px; font-weight: 500; }
+        .correct-ans { margin-top: 4px; font-weight: 500; color: var(--success); }
+
+        #loading {
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="start-screen">
+            <div class="header">
+                <h1>Organisms Interactions & Populations Quiz</h1>
+                <p>30 Questions • 30 Minutes</p>
+            </div>
+            <div class="input-group">
+                <label for="student-name">Student Name</label>
+                <input type="text" id="student-name" placeholder="Enter your full name" autocomplete="off">
+            </div>
+            <button class="btn" id="start-btn" style="width: 100%;">Start Quiz</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="timer" id="time-display">30:00</div>
+            <div class="question-header">
+                <span id="question-counter">Question 1 of 30</span>
+            </div>
+            <div class="question-text" id="question-text"></div>
+            <div class="options" id="options-container"></div>
+            
+            <div class="navigation">
+                <button class="btn" id="prev-btn" style="background-color: var(--text-muted);">Previous</button>
+                <button class="btn" id="next-btn">Next</button>
+                <button class="btn hidden" id="submit-btn" style="background-color: var(--success);">Submit Quiz</button>
+            </div>
+        </div>
+
+        <div id="loading-screen" class="hidden">
+            <div id="loading">Submitting your answers... Please wait.</div>
+        </div>
+
+        <div id="results-screen" class="hidden">
+            <div class="header">
+                <h2>Quiz Results</h2>
+                <h3 id="final-score"></h3>
+            </div>
+            <div class="results-list" id="results-container"></div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const quizData = [
+                // Core Knowledge
+                {
+                    q: "What defines a population?",
+                    options: [
+                        "Different species living in the same area",
+                        "A group of organisms of the same species living in a particular area",
+                        "All living and non-living things in an environment",
+                        "The maximum number of species an area can support"
+                    ],
+                    a: 1,
+                    exp: "A population is explicitly defined as a group of organisms of the same species living in a particular area."
+                },
+                {
+                    q: "Which term represents the number of live births per thousand individuals per year?",
+                    options: ["Life expectancy", "Survivorship", "Natality", "Mortality"],
+                    a: 2,
+                    exp: "Natality (birth rate) is the number of live births per thousand population per year."
+                },
+                {
+                    q: "What does mortality measure in a population?",
+                    options: [
+                        "The age to which half the individuals survive",
+                        "The maximum length of life for a species",
+                        "The number of deaths per thousand population per year",
+                        "The distribution of various age groups"
+                    ],
+                    a: 2,
+                    exp: "Mortality (death rate) is defined as the number of deaths per thousand population per year."
+                },
+                {
+                    q: "An age structure pyramid with a very wide base of pre-reproductive individuals indicates what type of population?",
+                    options: ["Declining", "Stable", "Expanding", "Extinct"],
+                    a: 2,
+                    exp: "An expanding population has a wide base representing a large number of pre-reproductive individuals (0-14 yrs)."
+                },
+                {
+                    q: "How is 'life expectancy' defined?",
+                    options: [
+                        "The maximum length of life for a species",
+                        "The number of individuals that survive to any particular age",
+                        "The age to which half the individuals born will survive",
+                        "The distribution of various age groups"
+                    ],
+                    a: 2,
+                    exp: "Life expectancy is the age to which half the individuals born will survive (e.g., for 1000 births, the age at which 500 survive)."
+                },
+                {
+                    q: "What is the maximum length of life for a species called?",
+                    options: ["Life span", "Life expectancy", "Survivorship", "Age structure"],
+                    a: 0,
+                    exp: "Maximum life span is the maximum length of life for a species."
+                },
+                {
+                    q: "Which survivorship curve describes a population where most individuals survive to old age, like humans?",
+                    options: ["Type I", "Type II", "Type III", "Type IV"],
+                    a: 0,
+                    exp: "Type I survivorship curve shows low mortality until late in life."
+                },
+                {
+                    q: "A Type II survivorship curve exhibits which pattern?",
+                    options: [
+                        "High early mortality followed by high survival",
+                        "Low mortality until very old age",
+                        "A constant rate of death across the organism's life span",
+                        "An expanding population pyramid"
+                    ],
+                    a: 2,
+                    exp: "Type II shows a fairly constant death rate, forming a diagonal line on the survivorship graph."
+                },
+                {
+                    q: "Which survivorship curve is characteristic of organisms that experience massive early mortality but high survival for those that reach maturity?",
+                    options: ["Type I", "Type II", "Type III", "Type IV"],
+                    a: 2,
+                    exp: "Type III curves drop sharply at the start, indicating high early mortality."
+                },
+                {
+                    q: "What is a quadrat typically used for?",
+                    options: [
+                        "Counting individuals along a regular interval line",
+                        "Marking highly mobile animals",
+                        "Counting individuals within a small randomly placed defined area",
+                        "Measuring the maximum lifespan of plants"
+                    ],
+                    a: 2,
+                    exp: "A quadrat is a small defined area randomly placed within which all individuals are counted."
+                },
+                {
+                    q: "When sampling using transects, how are individuals counted?",
+                    options: [
+                        "By capturing and releasing them",
+                        "By counting them along a line at regular intervals",
+                        "By placing random squares across the environment",
+                        "By measuring the total volume of the area"
+                    ],
+                    a: 1,
+                    exp: "In transects, a line is laid down and individuals are counted along the line at regular intervals."
+                },
+                {
+                    q: "Which sampling method is most appropriate for highly mobile animals?",
+                    options: ["Quadrats", "Transects", "Mark and Recapture", "Age Structure Analysis"],
+                    a: 2,
+                    exp: "Mark and recapture is usually used for highly mobile animals."
+                },
+                {
+                    q: "How are birds commonly marked for ecological studies?",
+                    options: ["Nail varnish", "Ear tags", "Coloured leg rings", "Radio transmitter collars"],
+                    a: 2,
+                    exp: "Birds are marked using coloured leg rings."
+                },
+                {
+                    q: "Population density is defined as:",
+                    options: [
+                        "The pattern in which organisms are located",
+                        "The number of individuals per unit of area or volume",
+                        "The number of births per thousand individuals",
+                        "The proportion of reproductive individuals in an area"
+                    ],
+                    a: 1,
+                    exp: "Density is the number of individuals per unit of area (land) or volume (aquatic)."
+                },
+                {
+                    q: "A close physical relationship between organisms in which at least one benefits is called:",
+                    options: ["Density", "Symbiosis", "Antibiosis", "Amensalism"],
+                    a: 1,
+                    exp: "Symbiosis is a close physical relationship between organisms in which at least one benefits."
+                },
+                {
+                    q: "A relationship between two organisms in which both benefit is known as:",
+                    options: ["Commensalism", "Parasitism", "Mutualism", "Amensalism"],
+                    a: 2,
+                    exp: "Mutualism is a relationship between two organisms in which both benefit."
+                },
+                {
+                    q: "The interaction between an anemone fish and a sea anemone, where the fish gains protection and the anemone receives no benefit, is an example of:",
+                    options: ["Mutualism", "Commensalism", "Parasitism", "Amensalism"],
+                    a: 1,
+                    exp: "Commensalism is when only one benefits and the other is unaffected."
+                },
+                {
+                    q: "Disease-causing parasites are specifically referred to as:",
+                    options: ["Amensals", "Pathogens", "Inhibitors", "Epiphytes"],
+                    a: 1,
+                    exp: "Disease causing parasites are called pathogens."
+                },
+                {
+                    q: "When two species compete for the same resource, what is the usual result for the less successful species?",
+                    options: ["It adapts instantly", "It becomes a parasite", "It is eliminated", "It forms a mutualistic bond"],
+                    a: 2,
+                    exp: "Competition between organisms for the same resources usually results in the elimination of the less successful one."
+                },
+                {
+                    q: "In an amensal relationship, what is the status of the interacting organisms?",
+                    options: [
+                        "Both benefit",
+                        "One benefits and the other is harmed",
+                        "One is inhibited while the other is neither benefitted nor harmed",
+                        "Both are harmed"
+                    ],
+                    a: 2,
+                    exp: "In amensalism, one species is inhibited while the other is neither benefitted nor harmed."
+                },
+                
+                // Integration and Critical Thinking
+                {
+                    q: "If a population structure pyramid has a narrower base than its reproductive age section, what can be predicted about the population's future size?",
+                    options: [
+                        "It will remain stable",
+                        "It will expand rapidly",
+                        "It will decline",
+                        "It will immediately crash"
+                    ],
+                    a: 2,
+                    exp: "A narrower base means fewer pre-reproductive individuals than reproductive ones, characterizing a declining population."
+                },
+                {
+                    q: "Why are random quadrats an ineffective method for studying the distribution of a large, fast-moving mammal population?",
+                    options: [
+                        "Mammals cannot be counted",
+                        "The animals would move in and out of the sampling area, invalidating the count",
+                        "Quadrats are only used for aquatic environments",
+                        "Mammals do not have distribution patterns"
+                    ],
+                    a: 1,
+                    exp: "Quadrats count individuals in a small defined area. Highly mobile animals require Mark and Recapture to account for movement."
+                },
+                {
+                    q: "An interaction is recorded as (-/0). This mathematical representation belongs to which type of interspecific relationship?",
+                    options: ["Commensalism", "Amensalism", "Competition", "Parasitism"],
+                    a: 1,
+                    exp: "Amensalism involves one species being harmed/inhibited (-) and the other being completely unaffected (0)."
+                },
+                {
+                    q: "A researcher observes perching epiphytes on a tree. The epiphytes get better light, and the tree is unharmed. In terms of interactions (+, -, 0), how is this summarized?",
+                    options: ["+/+", "+/-", "+/0", "-/-"],
+                    a: 2,
+                    exp: "This is commensalism, where the epiphyte benefits (+) and the tree is unaffected (0)."
+                },
+                {
+                    q: "Why is competition generally most intense within a single species population (intraspecific) rather than between different species (interspecific)?",
+                    options: [
+                        "Because individuals of the same species require the exact same resources",
+                        "Because they share mutualistic tendencies",
+                        "Because they exhibit amensalism towards each other",
+                        "Because pathogens spread faster within a species"
+                    ],
+                    a: 0,
+                    exp: "Competition is most intense within a single species because all the individuals require the same resources."
+                },
+                {
+                    q: "In an ecosystem, which two interspecific interactions share the identical outcome notation of (+/-) for the species involved?",
+                    options: [
+                        "Mutualism and Commensalism",
+                        "Amensalism and Competition",
+                        "Parasitism and Predation",
+                        "Commensalism and Predation"
+                    ],
+                    a: 2,
+                    exp: "Both Parasitism and Predation involve one organism benefiting (+) while the other is harmed (-)."
+                },
+                {
+                    q: "A stable population typically exhibits which combination of attributes?",
+                    options: [
+                        "High natality and low mortality",
+                        "A wide-based age structure pyramid",
+                        "Equal proportions of pre-reproductive and reproductive individuals",
+                        "A narrow base and wide top in its age structure"
+                    ],
+                    a: 2,
+                    exp: "A stable population's age structure pyramid is relatively straight on the sides, meaning the pre-reproductive and reproductive age groups are roughly equal."
+                },
+                {
+                    q: "A fungus secretes a chemical that inhibits the growth of surrounding bacteria, but the fungus gains no nutrients or advantage from the bacteria's death. What is this specific interaction called?",
+                    options: ["Predation", "Antibiosis", "Commensalism", "Mutualism"],
+                    a: 1,
+                    exp: "This is antibiosis (a form of amensalism), where inhibition is achieved through secretion of chemicals, without benefit to the secretor."
+                },
+                {
+                    q: "A tick bird eats parasites off a zebra's back and alerts the zebra to danger. If the bird only ate the parasites but did not alert the zebra, and the zebra suffered no ill effects from the parasites in the first place, how would the relationship be classified?",
+                    options: ["Mutualism", "Commensalism", "Amensalism", "Parasitism"],
+                    a: 1,
+                    exp: "If the bird benefits (gets food) and the zebra is entirely unaffected (doesn't benefit from removal, doesn't need alerts), it changes from Mutualism (+/+) to Commensalism (+/0)."
+                },
+                {
+                    q: "What is the key evolutionary distinction between a well-adapted parasite and a pathogen?",
+                    options: [
+                        "Pathogens do not live in a host",
+                        "A well-adapted parasite causes little harm to preserve its habitat, while a pathogen causes disease",
+                        "A well-adapted parasite kills the host quickly",
+                        "Pathogens are a form of mutualism"
+                    ],
+                    a: 1,
+                    exp: "Well-adapted parasites cause little harm to keep the host healthy for habitat/food, whereas pathogens cause disease."
+                }
+            ];
+
+            let currentQuestion = 0;
+            let timeRemaining = 30 * 60; // 30 minutes in seconds
+            let timerInterval;
+            const userAnswers = new Array(quizData.length).fill(null);
+            
+            // DOM Elements
+            const startScreen = document.getElementById('start-screen');
+            const quizScreen = document.getElementById('quiz-screen');
+            const loadingScreen = document.getElementById('loading-screen');
+            const resultsScreen = document.getElementById('results-screen');
+            const studentNameInput = document.getElementById('student-name');
+            const startBtn = document.getElementById('start-btn');
+            
+            const questionCounter = document.getElementById('question-counter');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const submitBtn = document.getElementById('submit-btn');
+            const timeDisplay = document.getElementById('time-display');
+
+            startBtn.addEventListener('click', () => {
+                const name = studentNameInput.value.trim();
+                if (!name) {
+                    alert("Please enter your name to start the quiz.");
+                    return;
+                }
+                startScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+                loadQuestion(0);
+                startTimer();
+            });
+
+            function startTimer() {
+                timerInterval = setInterval(() => {
+                    timeRemaining--;
+                    updateTimerDisplay();
+                    if (timeRemaining <= 0) {
+                        clearInterval(timerInterval);
+                        submitQuiz();
+                    }
+                }, 1000);
+            }
+
+            function updateTimerDisplay() {
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+
+            function loadQuestion(index) {
+                currentQuestion = index;
+                const data = quizData[index];
+                
+                questionCounter.textContent = `Question ${index + 1} of ${quizData.length}`;
+                questionText.textContent = data.q;
+                
+                optionsContainer.innerHTML = '';
+                data.options.forEach((opt, i) => {
+                    const div = document.createElement('div');
+                    div.className = 'option';
+                    div.textContent = opt;
+                    if (userAnswers[index] === i) {
+                        div.classList.add('selected');
+                    }
+                    div.addEventListener('click', () => {
+                        const allOptions = optionsContainer.querySelectorAll('.option');
+                        allOptions.forEach(el => el.classList.remove('selected'));
+                        div.classList.add('selected');
+                        userAnswers[index] = i;
+                    });
+                    optionsContainer.appendChild(div);
+                });
+
+                prevBtn.disabled = index === 0;
+                
+                if (index === quizData.length - 1) {
+                    nextBtn.classList.add('hidden');
+                    submitBtn.classList.remove('hidden');
+                } else {
+                    nextBtn.classList.remove('hidden');
+                    submitBtn.classList.add('hidden');
+                }
+            }
+
+            prevBtn.addEventListener('click', () => {
+                if (currentQuestion > 0) loadQuestion(currentQuestion - 1);
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (currentQuestion < quizData.length - 1) loadQuestion(currentQuestion + 1);
+            });
+
+            submitBtn.addEventListener('click', submitQuiz);
+
+            function submitQuiz() {
+                clearInterval(timerInterval);
+                quizScreen.classList.add('hidden');
+                loadingScreen.classList.remove('hidden');
+
+                let score = 0;
+                const resultsDetails = [];
+
+                quizData.forEach((q, i) => {
+                    const studentAns = userAnswers[i];
+                    const isCorrect = studentAns === q.a;
+                    if (isCorrect) score++;
+                    
+                    resultsDetails.push({
+                        questionText: q.q,
+                        studentAnswer: studentAns !== null ? q.options[studentAns] : "No Answer",
+                        correctAnswer: q.options[q.a],
+                        isCorrect: isCorrect,
+                        explanation: q.exp
+                    });
+                });
+
+                const formData = new FormData();
+                formData.append('Student Name', studentNameInput.value.trim());
+                formData.append('Score', `${score} out of ${quizData.length}`);
+                
+                resultsDetails.forEach((res, i) => {
+                    formData.append(`Q${i+1}`, res.questionText);
+                    formData.append(`Q${i+1} Student Answer`, res.studentAnswer);
+                    formData.append(`Q${i+1} Correct Answer`, res.correctAnswer);
+                });
+
+                // Silent formspree submission logic
+                fetch('https://formspree.io/f/xgorlkjl', {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'Accept': 'application/json' }
+                }).then(response => {
+                    displayResults(score, resultsDetails);
+                }).catch(error => {
+                    // Display results even if network fails so data isn't lost
+                    displayResults(score, resultsDetails);
+                });
+            }
+
+            function displayResults(score, details) {
+                loadingScreen.classList.add('hidden');
+                resultsScreen.classList.remove('hidden');
+
+                document.getElementById('final-score').textContent = `You scored ${score} out of ${quizData.length}`;
+                
+                const container = document.getElementById('results-container');
+                container.innerHTML = '';
+
+                details.forEach((res, i) => {
+                    const item = document.createElement('div');
+                    item.className = 'result-item';
+                    
+                    const statusClass = res.isCorrect ? 'correct' : 'incorrect';
+                    const statusText = res.isCorrect ? 'Correct' : 'Incorrect';
+
+                    item.innerHTML = `
+                        <div><strong>${i + 1}. ${res.questionText}</strong></div>
+                        <div class="student-ans">Your Answer: ${res.studentAnswer}</div>
+                        <div class="correct-ans">Correct Answer: ${res.correctAnswer}</div>
+                        <div class="status ${statusClass}">${statusText}</div>
+                        <div class="explanation"><strong>Explanation:</strong> ${res.explanation}</div>
+                    `;
+                    container.appendChild(item);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
